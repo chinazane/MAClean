@@ -2,7 +2,7 @@
 
 # Mac Disk Space Cleanup Tool
 # Comprehensive cleanup script for macOS systems
-# Usage: ./mac-cleanup.sh [--dry-run] [--aggressive]
+# Usage: ./mac-cleanup.sh [--dry-run] [--aggressive] [--with-sudo]
 
 set -e
 
@@ -15,6 +15,7 @@ NC='\033[0m' # No Color
 
 DRY_RUN=false
 AGGRESSIVE=false
+WITH_SUDO=false
 TOTAL_FREED=0
 
 # Parse arguments
@@ -28,6 +29,10 @@ for arg in "$@"; do
             AGGRESSIVE=true
             echo -e "${YELLOW}Running in AGGRESSIVE mode - will clean more aggressively${NC}"
             ;;
+        --with-sudo)
+            WITH_SUDO=true
+            echo -e "${YELLOW}Running WITH SUDO - will clean system caches (may ask for password)${NC}"
+            ;;
         --help)
             echo "Mac Disk Space Cleanup Tool"
             echo ""
@@ -36,7 +41,15 @@ for arg in "$@"; do
             echo "Options:"
             echo "  --dry-run     Show what would be cleaned without deleting"
             echo "  --aggressive  More aggressive cleaning (includes logs, downloads, etc.)"
+            echo "  --with-sudo   Enable system cache cleaning (requires password)"
             echo "  --help        Show this help message"
+            echo ""
+            echo "Examples:"
+            echo "  $0                    # Clean user caches only (no password)"
+            echo "  $0 --dry-run          # Preview what will be cleaned"
+            echo "  $0 --with-sudo        # Deep clean including system caches"
+            echo "  $0 --aggressive       # Aggressive clean (user level only)"
+            echo "  $0 --aggressive --with-sudo  # Maximum cleanup with system caches"
             exit 0
             ;;
     esac
@@ -126,19 +139,30 @@ echo -e "${BLUE}═══ 1. System Caches ═══${NC}\n"
 # User cache
 clean_directory_contents "$HOME/Library/Caches" "User application caches"
 
-# System cache (requires sudo for some)
+# System cache (optional - requires sudo/password)
 if [ -d "/Library/Caches" ]; then
-    echo -e "${YELLOW}Cleaning: System caches (may require password)${NC}"
-    echo -e "  Path: /Library/Caches"
-    size=$(get_size "/Library/Caches")
-    echo -e "  Size: ${GREEN}$size${NC}"
-    if [ "$DRY_RUN" = false ]; then
-        sudo rm -rf /Library/Caches/* 2>/dev/null || true
-        echo -e "  ${GREEN}✓ Cleaned${NC}"
+    if [ "$WITH_SUDO" = true ]; then
+        # User opted in to sudo operations
+        echo -e "${YELLOW}Cleaning: System caches (requires password)${NC}"
+        echo -e "  Path: /Library/Caches"
+        size=$(get_size "/Library/Caches")
+        echo -e "  Size: ${GREEN}$size${NC}"
+        if [ "$DRY_RUN" = false ]; then
+            sudo rm -rf /Library/Caches/* 2>/dev/null || true
+            echo -e "  ${GREEN}✓ Cleaned${NC}"
+        else
+            echo -e "  ${BLUE}[DRY RUN] Would clean${NC}"
+        fi
+        echo ""
     else
-        echo -e "  ${BLUE}[DRY RUN] Would clean${NC}"
+        # Skipping sudo operations by default
+        echo -e "${BLUE}ℹ Skipping: System caches (no password required)${NC}"
+        echo -e "  Path: /Library/Caches"
+        size=$(get_size "/Library/Caches")
+        echo -e "  Size: ${YELLOW}$size (skipped)${NC}"
+        echo -e "  ${BLUE}💡 To clean: run with --with-sudo flag${NC}"
+        echo ""
     fi
-    echo ""
 fi
 
 echo -e "${BLUE}═══ 2. Application-Specific Caches ═══${NC}\n"
@@ -283,16 +307,30 @@ if [ "$AGGRESSIVE" = true ]; then
         echo ""
     fi
 
-    # System logs
+    # System logs (optional - requires sudo/password)
     if [ -d "/Library/Logs" ]; then
-        echo -e "${YELLOW}Cleaning: System logs (requires password)${NC}"
-        if [ "$DRY_RUN" = false ]; then
-            sudo rm -rf /Library/Logs/* 2>/dev/null || true
-            echo -e "  ${GREEN}✓ Cleaned${NC}"
+        if [ "$WITH_SUDO" = true ]; then
+            # User opted in to sudo operations
+            echo -e "${YELLOW}Cleaning: System logs (requires password)${NC}"
+            echo -e "  Path: /Library/Logs"
+            size=$(get_size "/Library/Logs")
+            echo -e "  Size: ${GREEN}$size${NC}"
+            if [ "$DRY_RUN" = false ]; then
+                sudo rm -rf /Library/Logs/* 2>/dev/null || true
+                echo -e "  ${GREEN}✓ Cleaned${NC}"
+            else
+                echo -e "  ${BLUE}[DRY RUN] Would clean${NC}"
+            fi
+            echo ""
         else
-            echo -e "  ${BLUE}[DRY RUN] Would clean${NC}"
+            # Skipping sudo operations by default
+            echo -e "${BLUE}ℹ Skipping: System logs (no password required)${NC}"
+            echo -e "  Path: /Library/Logs"
+            size=$(get_size "/Library/Logs")
+            echo -e "  Size: ${YELLOW}$size (skipped)${NC}"
+            echo -e "  ${BLUE}💡 To clean: run with --with-sudo flag${NC}"
+            echo ""
         fi
-        echo ""
     fi
 else
     echo -e "${BLUE}Skipping system-wide logs (use --aggressive to clean)${NC}\n"

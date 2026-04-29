@@ -155,41 +155,48 @@ Everything above **PLUS**:
 ### Command Line Options
 
 ```bash
-./maclean [options]
+./src/mac-cleanup.sh [options]
 ```
 
 | Option | Description |
 |--------|-------------|
-| *(none)* | Interactive mode - scan, report, confirm, clean (recommended) |
-| `--report-only` | Scan and show dashboard without cleaning |
-| `--yes` | Skip confirmation and clean automatically |
-| `--aggressive` | Deep cleaning - includes system logs and old downloads |
-| `--schedule` | Setup automatic scheduled cleanup |
-| `--unschedule` | Remove scheduled cleanup |
-| `--status` | Check scheduler status |
+| *(none)* | Clean user caches only - **NO PASSWORD REQUIRED** ✨ |
+| `--dry-run` | Preview what will be cleaned without deleting |
+| `--aggressive` | More aggressive user-level cleaning |
+| `--with-sudo` | Enable system cache cleaning (will ask for password) |
 | `--help` | Show help message |
 
 ### Examples
 
 ```bash
-# Interactive cleanup (shows dashboard, asks confirmation)
-./maclean
+# Clean user caches (NO PASSWORD - Recommended)
+./src/mac-cleanup.sh
 
-# Preview only - no deletion
-./maclean --report-only
+# Preview what will be cleaned (NO PASSWORD)
+./src/mac-cleanup.sh --dry-run
 
-# Automated cleanup (no prompts)
-./maclean --yes
+# Aggressive user-level cleaning (NO PASSWORD)
+./src/mac-cleanup.sh --aggressive
 
-# Deep clean with confirmation
-./maclean --aggressive
+# Deep clean including system caches (ASKS PASSWORD)
+./src/mac-cleanup.sh --with-sudo
 
-# Setup weekly automatic cleanup
-./maclean --schedule
-
-# Check if scheduler is enabled
-./maclean --status
+# Maximum cleanup (ASKS PASSWORD)
+./src/mac-cleanup.sh --aggressive --with-sudo
 ```
+
+### 🔓 Password-Free by Default!
+
+**NEW:** The script now runs **without requiring a password** by default!
+
+- ✅ Cleans 5-8 GB of user-level caches
+- ✅ No password prompts
+- ✅ Safer (doesn't touch system files)
+- ✅ Can be automated easily
+
+System caches (~500MB-1GB) are skipped by default. Use `--with-sudo` flag if you want to clean them.
+
+See `docs/PASSWORD-FREE-OPTIMIZATION.md` for details.
 
 ---
 
