@@ -1,0 +1,42 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Build artifacts
+build/
+dist/
+*.tar.gz
+*.zip
+*.dmg
+
+# Archives (keep in repo with separate folder)
+# archives/
+
+# Compiled binaries (keep build folder but not contents)
+build/*
+!build/.gitkeep
+
+# Old versions (optional: uncomment to ignore)
+# old-versions/
+
+# Backup files
+*.backup
+*-backup.sh
+
+# Claude
+.claude/
+
+# Temporary files
+tmp/
+temp/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Release archives (use GitHub Releases instead)
+archives/
